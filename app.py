@@ -24,15 +24,20 @@ def br_number(x,decimals=0):
 def money(x): return 'R$ '+br_number(x,2)
 
 
-def base_fig(fig, height=360, y_suffix=None):
+def base_fig(fig, height=410, y_suffix=None, margin=None):
+    """Padroniza gráficos sem cortar eixos, rótulos ou legendas."""
+    margins = dict(l=85, r=32, t=58, b=82)
+    if margin:
+        margins.update(margin)
     fig.update_layout(template='plotly_dark', paper_bgcolor=PANEL, plot_bgcolor=PANEL,
-                      font=dict(family='Inter, Arial, sans-serif',color=TEXT,size=12),
-                      margin=dict(l=42,r=20,t=28,b=58), height=height,
-                      hovermode='closest',legend=dict(orientation='h',y=1.12,x=0),
-                      colorway=[RED,TEAL,BLUE,PURPLE],
-                      xaxis=dict(gridcolor=LINE,zerolinecolor=LINE),
-                      yaxis=dict(gridcolor=LINE,zerolinecolor=LINE))
-    if y_suffix: fig.update_yaxes(ticksuffix=y_suffix)
+                      font=dict(family='Inter, Arial, sans-serif', color=TEXT, size=12),
+                      margin=margins, height=height, autosize=True,
+                      hovermode='closest', legend=dict(orientation='h', y=1.12, x=0),
+                      colorway=[RED, TEAL, BLUE, PURPLE],
+                      xaxis=dict(gridcolor=LINE, zerolinecolor=LINE, automargin=True),
+                      yaxis=dict(gridcolor=LINE, zerolinecolor=LINE, automargin=True))
+    if y_suffix:
+        fig.update_yaxes(ticksuffix=y_suffix)
     return fig
 
 
@@ -51,7 +56,7 @@ def figure_month(df):
     f.update_traces(hovertemplate='%{x|%m/%Y}<br>Taxa: %{y:.2f}%<br>Transações: %{customdata[0]:,}<br>Contestadas: %{customdata[1]:,}<extra></extra>',line=dict(width=3))
     f.add_vline(x=EVENTO_3DS.timestamp()*1000,line_dash='dash',line_color=PURPLE,annotation_text='3DS obrigatório no web',annotation_position='top left')
     f.update_xaxes(title='Mês da transação',tickformat='%b/%y');f.update_yaxes(title='Taxa de contestação (%)',rangemode='tozero')
-    return base_fig(f)
+    return base_fig(f, margin={'l': 80, 'b': 75, 't': 58})
 
 
 def figure_web(df):
@@ -62,7 +67,7 @@ def figure_web(df):
                       hovertemplate='%{x|%m/%Y}<br>Taxa web: %{y:.2f}%<br>N: %{customdata[0]}<br>Contestadas: %{customdata[1]}<extra></extra>',name='Web'))
     f.add_vline(x=EVENTO_3DS.timestamp()*1000,line_color=RED,line_dash='dash',annotation_text='3DS a partir de 01/04/2025',annotation_position='top left')
     f.update_xaxes(title='Mês da transação',tickformat='%b/%y');f.update_yaxes(title='Taxa de contestação no web (%)',rangemode='tozero')
-    return base_fig(f)
+    return base_fig(f, margin={'l': 80, 'b': 75, 't': 58})
 
 
 def figure_channel(df):
@@ -72,8 +77,9 @@ def figure_channel(df):
         text=[f'{v:.2f}%' for v in a['taxa_pct']],textposition='outside',
         customdata=np.column_stack([a['transacoes'],a['contestadas']]),
         hovertemplate='%{y}<br>Taxa: %{x:.2f}%<br>N: %{customdata[0]}<br>Contestadas: %{customdata[1]}<extra></extra>'))
-    f.update_layout(margin=dict(l=95,r=60,t=20,b=50));f.update_xaxes(title='Taxa de contestação (%)',rangemode='tozero');f.update_yaxes(title='Canal de pagamento')
-    return base_fig(f)
+    f.update_xaxes(title='Taxa de contestação (%)', rangemode='tozero')
+    f.update_yaxes(title='Canal de pagamento')
+    return base_fig(f, margin={'l': 120, 'r': 85, 't': 45, 'b': 70})
 
 
 def figure_category(df):
@@ -82,8 +88,9 @@ def figure_category(df):
     f=go.Figure(go.Bar(y=a['categoria_estabelecimento'],x=a['taxa_pct'],orientation='h',marker_color=BLUE,
         text=[f'{v:.2f}%' for v in a['taxa_pct']],textposition='outside',
         hovertemplate='%{y}<br>Taxa: %{x:.2f}%<extra></extra>'))
-    f.update_layout(margin=dict(l=120,r=50,t=20,b=50));f.update_xaxes(title='Taxa de contestação (%)',rangemode='tozero');f.update_yaxes(title='Ramo do estabelecimento')
-    return base_fig(f)
+    f.update_xaxes(title='Taxa de contestação (%)', rangemode='tozero')
+    f.update_yaxes(title='Ramo do estabelecimento')
+    return base_fig(f, margin={'l': 135, 'r': 85, 't': 45, 'b': 70})
 
 
 def figure_heatmap(df):
@@ -95,7 +102,7 @@ def figure_heatmap(df):
                            colorbar=dict(title='Taxa (%)'),zmin=0,
                            hovertemplate='Canal: %{y}<br>Categoria: %{x}<br>Taxa: %{z:.2f}%<extra></extra>'))
     f.update_xaxes(title='Categoria do estabelecimento',tickangle=-30);f.update_yaxes(title='Canal')
-    return base_fig(f,height=390)
+    return base_fig(f, height=470, margin={'l': 90, 'r': 50, 't': 48, 'b': 128})
 
 
 def figure_box(df):
@@ -107,7 +114,7 @@ def figure_box(df):
              category_orders={'situacao':['Não contestada','Contestada']})
     f.update_yaxes(type='log',title='Valor da transação (R$, escala log.)')
     f.update_xaxes(title='Resultado em até 90 dias'); f.update_layout(showlegend=False)
-    return base_fig(f)
+    return base_fig(f, margin={'l': 85, 'b': 80})
 
 
 def figure_value(df):
@@ -120,7 +127,7 @@ def figure_value(df):
                        customdata=a['transacoes'],hovertemplate='%{x}<br>Taxa: %{y:.2f}%<br>N: %{customdata}<extra></extra>'))
     f.update_xaxes(title='Faixa de valor (R$)',tickangle=-30)
     f.update_yaxes(title='Taxa de contestação (%)',rangemode='tozero')
-    return base_fig(f)
+    return base_fig(f, margin={'l': 86, 'b': 126, 'r': 38})
 
 
 def figure_scatter(df):
@@ -134,12 +141,26 @@ def figure_scatter(df):
                  category_orders={'situacao':['Não contestada','Contestada']})
     f.update_traces(marker=dict(size=6));f.update_yaxes(type='log',title='Valor da transação (R$, escala log.)')
     f.update_xaxes(title='Score de confiança do dispositivo (0 a 1000)')
-    return base_fig(f,height=390)
+    return base_fig(f, height=470, margin={'l': 85, 'b': 85, 't': 70})
 
 
-def panel(title,graph_id,subtitle=None):
-    return html.Section([html.H3(title),html.P(subtitle,className='graph-subtitle') if subtitle else None,
-                         dcc.Graph(id=graph_id,config={'displaylogo':False,'responsive':True},className='graph')],className='panel')
+# O dcc.Graph precisa de altura DEFINIDA no próprio componente. Sem isso, o modo
+# responsive pode comprimir o gráfico até poucas dezenas de pixels (como ocorreu no Render).
+GRAPH_HEIGHT = {'g-heatmap': 470, 'g-scatter': 470}
+
+def panel(title, graph_id, subtitle=None):
+    height = GRAPH_HEIGHT.get(graph_id, 410)
+    return html.Section([
+        html.H3(title),
+        html.P(subtitle, className='graph-subtitle') if subtitle else None,
+        dcc.Graph(
+            id=graph_id,
+            className='graph',
+            style={'height': f'{height}px', 'minHeight': f'{height}px', 'width': '100%'},
+            responsive=True,
+            config={'displaylogo': False, 'responsive': True}
+        )
+    ], className='panel')
 
 
 def metric(name,value,foot=None):

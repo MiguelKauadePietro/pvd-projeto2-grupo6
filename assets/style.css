@@ -17,7 +17,16 @@ h1{font-size:clamp(32px,4vw,53px);margin:10px 0;letter-spacing:-1.7px}
 .section{padding-top:44px}.section h2{font-size:clamp(22px,2.35vw,28px);letter-spacing:-.6px;margin:8px 0 14px}.section-index{color:var(--blue)}
 .grid-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px 20px 10px;margin-bottom:18px;min-width:0}
-.panel h3{font-size:16px;margin:0 0 4px}.panel .graph-subtitle{font-size:12px;margin:0 0 4px}.graph{width:100%}
+.panel h3{font-size:16px;margin:0 0 4px}.panel .graph-subtitle{font-size:12px;margin:0 0 4px}/* Altura explícita para impedir o colapso dos gráficos no Dash responsivo. */
+.graph{width:100%;min-width:0;display:block;position:relative}
+.grid-two>.panel{min-width:0;align-self:stretch}
+.panel h3,.panel .graph-subtitle{position:relative;z-index:1}
+/* Corrige menu branco e texto invisível do agrupamento da tabela. */
+.table-controls .Select-control,.table-controls .Select-menu-outer,
+.table-controls .Select-option,.table-controls .VirtualizedSelectOption,
+.table-controls .VirtualizedSelectFocusedOption{background:#0e1a2d!important;color:#eef5ff!important;border-color:#314561!important}
+.table-controls .Select-option.is-focused,.table-controls .VirtualizedSelectFocusedOption{background:#213854!important}
+.table-controls .Select-value-label,.table-controls .Select-placeholder{color:#eef5ff!important}
 .table-controls{margin:0 0 20px}.table-controls .Select-control{background:#142139;color:var(--text)}
 .table-controls .Select-value-label{color:var(--text)!important}.table-wrap{border-radius:12px;overflow-x:auto}
 footer{margin-top:48px;padding-top:24px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);line-height:1.8}
